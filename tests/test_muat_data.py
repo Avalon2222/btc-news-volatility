@@ -411,3 +411,22 @@ def test_ambil_harga_yahoo_respons_tanpa_hasil_pesan_jelas(monkeypatch, respons)
     monkeypatch.setattr(ambil_harga.requests, "get", lambda *a, **k: _ResponsPalsu(respons))
     with pytest.raises(ValueError, match="Yahoo tidak mengirim data"):
         ambil_harga.ambil_harga_yahoo("1970-01-01", "1970-01-05")
+
+
+def test_perbarui_csv_tidak_membuang_riwayat_lama(monkeypatch, tmp_path):
+    path = tmp_path / "btc.csv"
+    path.write_text(
+        "tanggal,open,high,low,close,volume\n"
+        "2026-11-05,1.0,1.0,1.0,1.0,1\n"
+        "2026-11-06,2.0,2.0,2.0,2.0,2\n"
+        "2026-11-07,3.0,3.0,3.0,3.5,3\n"
+    )
+    # Unduhan hanya membawa dua hari, dan mengoreksi candle 7 November.
+    baru = pd.DataFrame({"tanggal": pd.to_datetime(["2026-11-07", "2026-11-08"]),
+                         "open": [3.0, 4.0], "high": [3.0, 4.0], "low": [3.0, 4.0],
+                         "close": [3.0, 4.0], "volume": [3, 4]})
+    monkeypatch.setattr(ambil_harga, "ambil_harga_yahoo", lambda: baru)
+    df = ambil_harga.perbarui_csv(path, hari_ini=pd.Timestamp("2026-11-09"))
+    assert df["tanggal"].dt.strftime("%Y-%m-%d").tolist() == ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"]
+    assert df["close"].tolist() == [1.0, 2.0, 3.0, 4.0]
+    assert len(pd.read_csv(path)) == 4

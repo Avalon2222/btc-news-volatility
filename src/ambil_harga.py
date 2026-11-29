@@ -59,10 +59,11 @@ def ambil_harga_yahoo(mulai: str = "2020-01-01", sampai: str | None = None) -> p
     r.raise_for_status()
 
     chart = r.json().get("chart") or {}
-    if not chart.get("result"):
-        # Yahoo membalas {"result": null, "error": {...}} untuk simbol/rentang yang tidak valid.
+    # Yahoo membalas {"result": null, "error": {...}} untuk simbol/rentang yang tidak valid; bentuk
+    # lain yang pernah muncul adalah {"result": [null]}, yang dulu jatuh sebagai AttributeError.
+    hasil = (chart.get("result") or [None])[0]
+    if not isinstance(hasil, dict):
         raise ValueError(f"Yahoo tidak mengirim data: {chart.get('error') or 'respons kosong'}")
-    hasil = chart["result"][0]
     if not hasil.get("timestamp"):
         # Rentang tanpa candle sama sekali: kolom timestamp tidak dikirim.
         return pd.DataFrame(columns=["tanggal", "open", "high", "low", "close", "volume"])

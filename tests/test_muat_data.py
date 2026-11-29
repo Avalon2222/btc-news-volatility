@@ -392,3 +392,15 @@ def test_muat_harga_tanggal_berjam_disamakan_ke_hari(tmp_path):
     df = muat_harga(csv)
     assert df["tanggal"].tolist() == list(pd.to_datetime(["2024-01-01", "2024-01-02", "2024-01-02"]))
     assert df.drop_duplicates("tanggal", keep="last")["close"].tolist() == [100, 110]
+
+
+def test_header_csv_dengan_bom_spasi_dan_huruf_besar_tetap_terbaca(tmp_path):
+    harga = tmp_path / "harga.csv"
+    harga.write_bytes("\ufeffTanggal, Close ,volume\n2024-01-01,100,1\n2024-01-02,110,1\n".encode("utf-8"))
+    df = muat_harga(harga)
+    assert df["close"].tolist() == [100, 110]
+    berita = tmp_path / "berita.csv"
+    berita.write_bytes(
+        "\ufeffTANGGAL,Judul,Kategori,Penjelasan,Sumber_URL\n2024-01-01,Uji,geopolitik,,\n".encode("utf-8")
+    )
+    assert muat_berita(berita)["judul"].tolist() == ["Uji"]

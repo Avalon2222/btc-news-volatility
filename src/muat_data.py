@@ -17,10 +17,21 @@ FOLDER_DATA = Path(__file__).resolve().parent.parent / "data"
 KATEGORI_VALID = {"trump_politik_as", "the_fed_makro", "geopolitik", "regulasi", "kripto_internal"}
 
 
+def _baca_csv(path: Path | str) -> pd.DataFrame:
+    """read_csv yang toleran terhadap header hasil edit spreadsheet.
+
+    Excel menyimpan "UTF-8 dengan BOM" sehingga kolom pertama terbaca "\ufefftanggal", dan header
+    " Close" atau "TANGGAL" dulu langsung ditolak sebagai "kolom hilang" padahal datanya ada.
+    """
+    df = pd.read_csv(path, encoding="utf-8-sig")
+    df.columns = [str(k).strip().lower() for k in df.columns]
+    return df
+
+
 def muat_harga(path: Path | None = None) -> pd.DataFrame:
     """Baca CSV harga. Kolom: tanggal (datetime), open, high, low, close, volume."""
     path = path or FOLDER_DATA / "btc_harga_harian.csv"
-    df = pd.read_csv(path)
+    df = _baca_csv(path)
     kurang = {"tanggal", "close"} - set(df.columns)
     if kurang:
         raise ValueError(f"Kolom hilang di {Path(path).name}: {sorted(kurang)}")
@@ -50,7 +61,7 @@ def muat_berita(path: Path | None = None) -> pd.DataFrame:
     path = Path(path or FOLDER_DATA / "berita_besar.csv")   # path boleh berupa string
     # Tanggal diubah setelah cek kolom: parse_dates di read_csv langsung error dengan pesan pandas
     # yang membingungkan kalau kolom tanggal tidak ada.
-    df = pd.read_csv(path)
+    df = _baca_csv(path)
     wajib = {"tanggal", "judul", "kategori", "penjelasan", "sumber_url"}
     kurang = wajib - set(df.columns)
     if kurang:

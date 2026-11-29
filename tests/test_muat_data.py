@@ -404,3 +404,10 @@ def test_header_csv_dengan_bom_spasi_dan_huruf_besar_tetap_terbaca(tmp_path):
         "\ufeffTANGGAL,Judul,Kategori,Penjelasan,Sumber_URL\n2024-01-01,Uji,geopolitik,,\n".encode("utf-8")
     )
     assert muat_berita(berita)["judul"].tolist() == ["Uji"]
+
+
+@pytest.mark.parametrize("respons", [{"chart": {"result": [None]}}, {"chart": {"result": None, "error": {"code": "x"}}}, {}])
+def test_ambil_harga_yahoo_respons_tanpa_hasil_pesan_jelas(monkeypatch, respons):
+    monkeypatch.setattr(ambil_harga.requests, "get", lambda *a, **k: _ResponsPalsu(respons))
+    with pytest.raises(ValueError, match="Yahoo tidak mengirim data"):
+        ambil_harga.ambil_harga_yahoo("1970-01-01", "1970-01-05")

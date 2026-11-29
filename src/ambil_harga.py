@@ -105,6 +105,18 @@ def perbarui_csv(path: Path = PATH_CSV, hari_ini: pd.Timestamp | None = None) ->
     if df.empty:
         # Jangan timpa snapshot yang ada dengan file kosong; app.py butuh CSV ini sebagai cadangan.
         raise ValueError("Unduhan harga kosong, CSV lama tidak ditimpa")
+    path = Path(path)
+    if path.exists():
+        # Unduhan yang terpotong (Yahoo kadang hanya mengirim beberapa bulan terakhir) dulu menimpa
+        # seluruh riwayat sejak 2020. Riwayat lama dipertahankan; untuk tanggal yang sama, candle
+        # baru yang menang karena Yahoo sesekali mengoreksi angka lama.
+        lama = pd.read_csv(path)
+        lama["tanggal"] = pd.to_datetime(lama["tanggal"], errors="coerce").dt.normalize()
+        lama = lama.dropna(subset=["tanggal"])
+        df = (pd.concat([lama[df.columns], df], ignore_index=True)
+                .drop_duplicates("tanggal", keep="last")
+                .sort_values("tanggal", kind="mergesort")
+                .reset_index(drop=True))
     df.to_csv(path, index=False)
     return df
 

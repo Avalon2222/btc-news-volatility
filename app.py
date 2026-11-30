@@ -122,7 +122,7 @@ with st.sidebar:
                              help="Tampilkan penjelasan rumus + kode di bawah tiap grafik.")
 
     st.divider()
-    if st.button("🔄 Update harga dari Yahoo Finance", use_container_width=True):
+    if st.button("🔄 Update harga dari Yahoo Finance", width="stretch"):
         try:
             with st.spinner("Mengambil harga..."):
                 baru = perbarui_csv()
@@ -255,7 +255,7 @@ with tab_chart:
     fig.update_xaxes(showspikes=True, spikemode="across", spikethickness=1, spikecolor="#c3c2b7",
                      spikedash="solid", spikesnap="data")
 
-    st.plotly_chart(fig, use_container_width=True, on_select="rerun",
+    st.plotly_chart(fig, width="stretch", on_select="rerun",
                     selection_mode="points", key="chart_utama")
 
     # ---- Grafik kedua: volatilitas (BUKAN sumbu ganda, sengaja dipisah) ----
@@ -271,7 +271,7 @@ with tab_chart:
     rapikan(fig_vol, tinggi=260)
     fig_vol.update_layout(title=f"Volatilitas bergulir {jendela} hari: 'ukuran normal' yang jadi pembagi z-score",
                           showlegend=False)
-    st.plotly_chart(fig_vol, use_container_width=True)
+    st.plotly_chart(fig_vol, width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Learning mode: bagaimana titik-titik ini ditemukan?", expanded=True):
@@ -321,7 +321,7 @@ with tab_daftar:
         tampil["kategori"] = tampil["kategori"].map(label_kategori)
         st.dataframe(
             tampil.sort_values("tanggal", ascending=False),
-            use_container_width=True, hide_index=True, height=420,
+            width="stretch", hide_index=True, height=420,
             column_config={
                 "tanggal": st.column_config.DateColumn("Tanggal", format="DD MMM YYYY"),
                 "close": st.column_config.NumberColumn("Close (USD)", format="$%,.0f"),
@@ -368,7 +368,7 @@ with tab_stat:
         fig_kat.update_xaxes(range=[0, hitung.max() * 1.25], title="Jumlah titik signifikan")
         rapikan(fig_kat, 360)
         fig_kat.update_layout(title="Penyebab apa yang paling sering membuat BTC bergejolak?", showlegend=False)
-        kol1.plotly_chart(fig_kat, use_container_width=True)
+        kol1.plotly_chart(fig_kat, width="stretch")
 
         # Rata-rata besar gerakan per kategori (nilai mutlak)
         rata = titik.groupby("kategori")["return_pct"].agg(lambda s: s.abs().mean()).reindex(hitung.index)
@@ -382,7 +382,7 @@ with tab_stat:
         fig_rata.update_xaxes(range=[0, rata.max() * 1.25], title="Rata-rata |return| harian (%)")
         rapikan(fig_rata, 360)
         fig_rata.update_layout(title="Kategori mana yang gerakannya paling besar?", showlegend=False)
-        kol2.plotly_chart(fig_rata, use_container_width=True)
+        kol2.plotly_chart(fig_rata, width="stretch")
 
         # 15 berita dengan reaksi harga terbesar (naik = hijau, turun = merah)
         top = titik.reindex(titik["return_pct"].abs().sort_values(ascending=False).index).head(15)
@@ -402,7 +402,7 @@ with tab_stat:
         rapikan(fig_top, 520)
         fig_top.update_layout(title="Berita mana yang reaksinya paling besar? (hijau naik, merah turun)",
                               showlegend=False, margin=dict(l=10, r=20, t=70, b=10))
-        st.plotly_chart(fig_top, use_container_width=True)
+        st.plotly_chart(fig_top, width="stretch")
 
         # Titik per tahun
         per_tahun = titik.groupby(titik["tanggal"].dt.year).size()
@@ -415,7 +415,7 @@ with tab_stat:
         rapikan(fig_thn, 300)
         fig_thn.update_layout(title="Berapa hari ekstrem per tahun? (ambang z-score menyesuaikan gejolak, "
                                     "jadi angkanya bisa dibandingkan antar tahun)", showlegend=False)
-        st.plotly_chart(fig_thn, use_container_width=True)
+        st.plotly_chart(fig_thn, width="stretch")
 
         if mode_belajar:
             with st.expander("🎓 Learning mode: groupby dalam satu baris", expanded=True):
@@ -442,7 +442,7 @@ with tab_berita:
     st.dataframe(
         tampil_b[["tanggal", "kategori", "judul", "reaksi_pct", "penjelasan", "sumber_url"]]
         .sort_values("tanggal", ascending=False),
-        use_container_width=True, hide_index=True, height=520,
+        width="stretch", hide_index=True, height=520,
         column_config={
             "tanggal": st.column_config.DateColumn("Tanggal", format="DD MMM YYYY"),
             "kategori": "Kategori",

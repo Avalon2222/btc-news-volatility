@@ -423,3 +423,22 @@ def test_hitung_return_close_berupa_teks_tetap_dihitung():
     hasil = deteksi.hitung_return(df)
     assert hasil["close"].tolist() == [100.0, 110.0, 99.0]
     assert hasil["return_pct"].iloc[1] == pytest.approx(10.0)
+
+
+def test_per_hari_dalam_minggu_tujuh_hari_dan_arah():
+    pergerakan = pd.DataFrame({
+        # 2024-01-01 Senin, 2024-01-06 Sabtu, 2024-01-07 Minggu
+        "tanggal": pd.to_datetime(["2024-01-01", "2024-01-08", "2024-01-06", "2024-01-07"]),
+        "arah": ["naik", "turun", "turun", "naik"],
+    })
+    hasil = deteksi.per_hari_dalam_minggu(pergerakan)
+    assert list(hasil["hari"]) == deteksi.NAMA_HARI
+    senin = hasil.iloc[0]
+    assert (senin["naik"], senin["turun"], senin["total"]) == (1, 1, 2)
+    assert hasil.loc[5, "turun"] == 1 and hasil.loc[6, "naik"] == 1
+    assert int(hasil["total"].sum()) == 4
+
+
+def test_per_hari_dalam_minggu_kosong():
+    hasil = deteksi.per_hari_dalam_minggu(pd.DataFrame({"tanggal": pd.Series([], dtype="datetime64[ns]"), "arah": []}))
+    assert list(hasil["total"]) == [0] * 7

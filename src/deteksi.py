@@ -197,3 +197,21 @@ def ringkasan(pergerakan: pd.DataFrame) -> dict:
         "terjelaskan": terjelaskan,
         "persen_terjelaskan": round(100 * terjelaskan / len(pergerakan), 1),
     }
+
+
+NAMA_HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+
+def per_hari_dalam_minggu(pergerakan: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah pergerakan signifikan per hari dalam seminggu (Senin-Minggu), dipisah naik/turun.
+
+    Bitcoin diperdagangkan 7 hari, jadi akhir pekan ikut muncul. Selalu 7 baris berurutan.
+    """
+    hari = pd.to_datetime(pergerakan["tanggal"], errors="coerce").dt.dayofweek
+    arah = pergerakan["arah"] if "arah" in pergerakan else pd.Series("", index=pergerakan.index)
+    hasil = pd.DataFrame({"hari": NAMA_HARI})
+    for nama in ("naik", "turun"):
+        hitung = hari[arah == nama].dropna().astype(int).value_counts()
+        hasil[nama] = [int(hitung.get(i, 0)) for i in range(7)]
+    hasil["total"] = hasil["naik"] + hasil["turun"]
+    return hasil

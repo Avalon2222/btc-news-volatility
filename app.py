@@ -417,6 +417,19 @@ with tab_stat:
                                     "jadi angkanya bisa dibandingkan antar tahun)", showlegend=False)
         st.plotly_chart(fig_thn, width="stretch")
 
+        # Hari apa paling sering ekstrem? BTC buka 7 hari, jadi akhir pekan ikut dihitung.
+        per_hari = deteksi.per_hari_dalam_minggu(titik)
+        fig_hari = go.Figure([
+            go.Bar(name="Naik", x=per_hari["hari"], y=per_hari["naik"], marker=dict(color=WARNA_NAIK, cornerradius=4),
+                   hovertemplate="%{x}: %{y} naik<extra></extra>"),
+            go.Bar(name="Turun", x=per_hari["hari"], y=per_hari["turun"], marker=dict(color=WARNA_TURUN, cornerradius=4),
+                   hovertemplate="%{x}: %{y} turun<extra></extra>"),
+        ])
+        fig_hari.update_layout(barmode="stack", title="Hari apa BTC paling sering bergerak ekstrem?")
+        fig_hari.update_yaxes(title="Jumlah titik")
+        rapikan(fig_hari, 300)
+        st.plotly_chart(fig_hari, width="stretch")
+
         if mode_belajar:
             with st.expander("🎓 Learning mode: groupby dalam satu baris", expanded=True):
                 st.code(

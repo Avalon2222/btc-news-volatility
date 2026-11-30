@@ -442,3 +442,19 @@ def test_per_hari_dalam_minggu_tujuh_hari_dan_arah():
 def test_per_hari_dalam_minggu_kosong():
     hasil = deteksi.per_hari_dalam_minggu(pd.DataFrame({"tanggal": pd.Series([], dtype="datetime64[ns]"), "arah": []}))
     assert list(hasil["total"]) == [0] * 7
+
+
+def test_tambah_return_lanjutan_berlanjut_dan_kosong():
+    harga = buat_harga([100, 110, 121, 100, 100, 100, 100, 88])  # 2024-01-01 .. 2024-01-08
+    titik = pd.DataFrame({"tanggal": pd.to_datetime(["2024-01-01", "2024-01-07"])})
+    hasil = deteksi.tambah_return_lanjutan(titik, harga, hari=(1, 7))
+    assert hasil["lanjut_1h_pct"].iloc[0] == pytest.approx(10.0)
+    assert hasil["lanjut_7h_pct"].iloc[0] == pytest.approx(-12.0)
+    assert hasil["lanjut_1h_pct"].iloc[1] == pytest.approx(-12.0)
+    assert np.isnan(hasil["lanjut_7h_pct"].iloc[1])  # 7 hari sesudahnya belum ada data
+
+
+def test_tambah_return_lanjutan_tanggal_berzona():
+    harga = buat_harga([100, 50])
+    titik = pd.DataFrame({"tanggal": pd.to_datetime(["2024-01-01"]).tz_localize("UTC")})
+    assert deteksi.tambah_return_lanjutan(titik, harga, hari=(1,))["lanjut_1h_pct"].iloc[0] == pytest.approx(-50.0)

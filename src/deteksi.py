@@ -215,3 +215,20 @@ def per_hari_dalam_minggu(pergerakan: pd.DataFrame) -> pd.DataFrame:
         hasil[nama] = [int(hitung.get(i, 0)) for i in range(7)]
     hasil["total"] = hasil["naik"] + hasil["turun"]
     return hasil
+
+
+def tambah_return_lanjutan(titik: pd.DataFrame, harga: pd.DataFrame, hari: tuple[int, ...] = (1, 7)) -> pd.DataFrame:
+    """Tambah kolom ``lanjut_{n}h_pct``: perubahan harga dari close hari kejadian ke close n hari sesudahnya.
+
+    Menjawab "setelah berita, gerakannya berlanjut atau berbalik?". Kosong (NaN) bila data n hari
+    sesudahnya belum ada atau harga hari kejadian tidak diketahui.
+    """
+    hasil = titik.copy()
+    seri = harga.assign(tanggal=_tanpa_zona(pd.to_datetime(harga["tanggal"]))).set_index("tanggal")["close"]
+    seri = seri[~seri.index.duplicated(keep="last")]
+    tanggal = _tanpa_zona(pd.to_datetime(hasil["tanggal"])).dt.normalize()
+    awal = tanggal.map(seri)
+    for n in hari:
+        akhir = (tanggal + pd.Timedelta(days=n)).map(seri)
+        hasil[f"lanjut_{n}h_pct"] = ((akhir / awal.where(awal != 0) - 1) * 100).astype(float)
+    return hasil

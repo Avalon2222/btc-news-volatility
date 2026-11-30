@@ -317,7 +317,9 @@ with tab_daftar:
     if titik.empty:
         st.warning("Tidak ada titik di rentang/kategori ini. Coba turunkan ambang z-score.")
     else:
-        tampil = titik[["tanggal", "close", "return_pct", "z_score", "kategori", "judul", "sumber_url"]].copy()
+        tampil = deteksi.tambah_return_lanjutan(titik, harga_lengkap)[
+            ["tanggal", "close", "return_pct", "lanjut_1h_pct", "lanjut_7h_pct", "z_score", "kategori", "judul", "sumber_url"]
+        ].copy()
         tampil["kategori"] = tampil["kategori"].map(label_kategori)
         st.dataframe(
             tampil.sort_values("tanggal", ascending=False),
@@ -326,6 +328,10 @@ with tab_daftar:
                 "tanggal": st.column_config.DateColumn("Tanggal", format="DD MMM YYYY"),
                 "close": st.column_config.NumberColumn("Close (USD)", format="$%,.0f"),
                 "return_pct": st.column_config.NumberColumn("Return", format="%+.1f%%"),
+                "lanjut_1h_pct": st.column_config.NumberColumn("+1 hari", format="%+.1f%%",
+                                                               help="Perubahan dari close hari itu ke close besoknya."),
+                "lanjut_7h_pct": st.column_config.NumberColumn("+7 hari", format="%+.1f%%",
+                                                               help="Berlanjut atau berbalik dalam seminggu?"),
                 "z_score": st.column_config.NumberColumn("Z-score", format="%+.1f"),
                 "kategori": "Kategori",
                 "judul": st.column_config.TextColumn("Penyebab (berita)", width="large"),

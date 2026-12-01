@@ -360,6 +360,9 @@ with tab_stat:
     if titik.empty:
         st.warning("Tidak ada titik untuk dihitung.")
     else:
+        temuan = deteksi.temuan_cepat(titik, label_kategori)
+        if temuan:
+            st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
         kol1, kol2 = st.columns(2)
 
         # Berapa titik per kategori? (urutan & warna tetap mengikuti KATEGORI)

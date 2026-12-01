@@ -232,3 +232,29 @@ def tambah_return_lanjutan(titik: pd.DataFrame, harga: pd.DataFrame, hari: tuple
         akhir = (tanggal + pd.Timedelta(days=n)).map(seri)
         hasil[f"lanjut_{n}h_pct"] = ((akhir / awal.where(awal != 0) - 1) * 100).astype(float)
     return hasil
+
+
+def berlanjut_atau_berbalik(titik: pd.DataFrame, harga: pd.DataFrame, hari: int = 7) -> pd.DataFrame:
+    """Per kategori berita: berapa pergerakan yang BERLANJUT searah dan berapa yang BERBALIK setelah ``hari`` hari.
+
+    Berlanjut = tanda ``lanjut_{hari}h_pct`` sama dengan tanda return hari kejadian. Titik yang data
+    lanjutannya belum ada dilewati. Kolom ``persen_berlanjut`` dihitung dari titik yang bisa dinilai.
+    """
+    if hari < 1:
+        raise ValueError("hari minimal 1")
+    kolom = ["kategori", "berlanjut", "berbalik", "persen_berlanjut"]
+    if titik.empty:
+        return pd.DataFrame(columns=kolom)
+    lanjut = tambah_return_lanjutan(titik, harga, (hari,))
+    nilai = lanjut[f"lanjut_{hari}h_pct"]
+    sah = lanjut[nilai.notna() & lanjut["return_pct"].notna() & (nilai != 0)]
+    if sah.empty:
+        return pd.DataFrame(columns=kolom)
+    searah = np.sign(sah["return_pct"]) == np.sign(sah[f"lanjut_{hari}h_pct"])
+    kategori = sah["kategori"].fillna("belum tercatat") if "kategori" in sah else pd.Series("semua", index=sah.index)
+    hasil = pd.DataFrame({"kategori": kategori, "searah": searah}).groupby("kategori")["searah"].agg(
+        berlanjut="sum", total="size").reset_index()
+    hasil["berbalik"] = hasil["total"] - hasil["berlanjut"]
+    hasil["persen_berlanjut"] = (100 * hasil["berlanjut"] / hasil["total"]).round(1)
+    hasil = hasil.astype({"berlanjut": int, "berbalik": int})
+    return hasil.sort_values(["total", "kategori"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]

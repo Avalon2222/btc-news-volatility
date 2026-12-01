@@ -290,3 +290,25 @@ def rekor_beruntun(harga: pd.DataFrame) -> dict:
             "total_pct": float((baris["close"].iloc[-1] / awal - 1) * 100) if pd.notna(awal) else float("nan"),
         }
     return hasil
+
+
+def temuan_cepat(titik: pd.DataFrame, label=str) -> list[str]:
+    """Kalimat temuan singkat dari titik signifikan: rasio naik/turun, kategori terbanyak, gerakan terbesar.
+
+    Titik "belum tercatat" ikut dihitung jumlahnya, tetapi tidak dipilih sebagai kategori terbanyak.
+    ``label`` mengubah kode kategori menjadi teks yang enak dibaca (misalnya label_kategori di app.py).
+    """
+    if titik.empty:
+        return []
+    ring = ringkasan(titik)
+    kalimat = [f"{ring['total']} hari ekstrem: {ring['turun']} turun dan {ring['naik']} naik; "
+               f"{ring['persen_terjelaskan']:.0f}% sudah punya berita pendamping."]
+    if "kategori" in titik:
+        kat = titik["kategori"][titik["kategori"].notna() & (titik["kategori"] != "belum tercatat")].value_counts()
+        if len(kat):
+            kalimat.append(f"Penyebab yang paling sering tercatat: {label(kat.index[0])} ({int(kat.iloc[0])} kali).")
+    ret = pd.to_numeric(titik["return_pct"], errors="coerce")
+    if ret.notna().any():
+        terbesar = titik.loc[ret.abs().idxmax()]
+        kalimat.append(f"Gerakan terbesar: {terbesar['return_pct']:+.1f}% pada {pd.Timestamp(terbesar['tanggal']):%d-%m-%Y}.")
+    return kalimat

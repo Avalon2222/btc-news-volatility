@@ -498,3 +498,19 @@ def test_rekor_beruntun_tanpa_hari_turun():
     rekor = deteksi.rekor_beruntun(buat_harga([100, 110, 120]))
     assert rekor["naik"]["hari"] == 2 and rekor["turun"] is None
     assert deteksi.rekor_beruntun(buat_harga([100])) == {"naik": None, "turun": None}
+
+
+def test_temuan_cepat_titik():
+    titik = pd.DataFrame({
+        "tanggal": pd.to_datetime(["2024-03-01", "2024-03-05", "2024-04-10"]),
+        "return_pct": [12.0, -15.5, -8.0],
+        "arah": ["naik", "turun", "turun"],
+        "kategori": ["etf", "hack", "belum tercatat"],
+    })
+    kalimat = deteksi.temuan_cepat(titik)
+    assert kalimat[0] == "3 hari ekstrem: 2 turun dan 1 naik; 67% sudah punya berita pendamping."
+    assert kalimat[1] in {"Penyebab yang paling sering tercatat: etf (1 kali).", "Penyebab yang paling sering tercatat: hack (1 kali)."}
+    berlabel = deteksi.temuan_cepat(titik, label=str.upper)
+    assert berlabel[1].split(": ")[1] in {"ETF (1 kali).", "HACK (1 kali)."}
+    assert kalimat[2] == "Gerakan terbesar: -15.5% pada 05-03-2024."
+    assert deteksi.temuan_cepat(titik.iloc[0:0]) == []

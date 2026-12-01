@@ -458,3 +458,25 @@ def test_tambah_return_lanjutan_tanggal_berzona():
     harga = buat_harga([100, 50])
     titik = pd.DataFrame({"tanggal": pd.to_datetime(["2024-01-01"]).tz_localize("UTC")})
     assert deteksi.tambah_return_lanjutan(titik, harga, hari=(1,))["lanjut_1h_pct"].iloc[0] == pytest.approx(-50.0)
+
+
+def test_berlanjut_atau_berbalik_per_kategori():
+    harga = buat_harga([100, 110, 120, 90, 80, 70, 60])
+    titik = pd.DataFrame({
+        "tanggal": pd.to_datetime(["2024-01-02", "2024-01-03", "2024-01-04", "2024-01-07"]),
+        "return_pct": [10.0, 9.1, -25.0, -14.3],
+        "kategori": ["regulasi", "regulasi", "hack", "hack"],
+    })
+    hasil = deteksi.berlanjut_atau_berbalik(titik, harga, hari=1).set_index("kategori")
+    # 2 Jan naik lalu naik lagi (berlanjut); 3 Jan naik lalu turun (berbalik); 4 Jan turun lalu turun (berlanjut).
+    # 7 Jan adalah hari terakhir data, jadi belum bisa dinilai.
+    assert hasil.loc["regulasi", "berlanjut"] == 1 and hasil.loc["regulasi", "berbalik"] == 1
+    assert hasil.loc["regulasi", "persen_berlanjut"] == pytest.approx(50.0)
+    assert hasil.loc["hack", "berlanjut"] == 1 and hasil.loc["hack", "berbalik"] == 0
+
+
+def test_berlanjut_atau_berbalik_kosong_dan_hari_tidak_sah():
+    harga = buat_harga([100, 110])
+    assert deteksi.berlanjut_atau_berbalik(pd.DataFrame(columns=["tanggal", "return_pct"]), harga).empty
+    with pytest.raises(ValueError):
+        deteksi.berlanjut_atau_berbalik(pd.DataFrame(columns=["tanggal", "return_pct"]), harga, hari=0)

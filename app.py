@@ -410,6 +410,24 @@ with tab_stat:
                               showlegend=False, margin=dict(l=10, r=20, t=70, b=10))
         st.plotly_chart(fig_top, width="stretch")
 
+        # Setelah hari ekstrem, harga berlanjut atau berbalik dalam 7 hari?
+        bb = deteksi.berlanjut_atau_berbalik(titik, harga_lengkap, 7)
+        if not bb.empty:
+            st.markdown("**Seminggu kemudian: gerakannya berlanjut atau berbalik?**")
+            st.dataframe(
+                bb.assign(kategori=bb["kategori"].map(label_kategori)),
+                hide_index=True, width="stretch",
+                column_config={
+                    "kategori": "Kategori",
+                    "berlanjut": st.column_config.NumberColumn("Berlanjut searah"),
+                    "berbalik": st.column_config.NumberColumn("Berbalik arah"),
+                    "persen_berlanjut": st.column_config.ProgressColumn("Persen berlanjut", format="%.0f%%",
+                                                                        min_value=0, max_value=100),
+                },
+            )
+            st.caption("Dibandingkan close hari kejadian dengan close 7 hari sesudahnya. Di bawah 50% berarti pasar "
+                       "lebih sering membalik gerakan awal (overreaction).")
+
         # Titik per tahun
         per_tahun = titik.groupby(titik["tanggal"].dt.year).size()
         fig_thn = go.Figure(go.Bar(

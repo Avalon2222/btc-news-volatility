@@ -428,6 +428,18 @@ with tab_stat:
             st.caption("Dibandingkan close hari kejadian dengan close 7 hari sesudahnya. Di bawah 50% berarti pasar "
                        "lebih sering membalik gerakan awal (overreaction).")
 
+        rekor = deteksi.rekor_beruntun(harga)
+        r1, r2 = st.columns(2)
+        for kolom_rekor, kunci, judul in ((r1, "naik", "Naik beruntun terpanjang"), (r2, "turun", "Turun beruntun terpanjang")):
+            r = rekor[kunci]
+            if r is None:
+                kolom_rekor.metric(judul, "-")
+            else:
+                kolom_rekor.metric(judul, f"{r['hari']} hari",
+                                   f"{r['total_pct']:+.1f}% · {r['mulai']:%d %b %Y} – {r['selesai']:%d %b %Y}",
+                                   delta_color="normal" if kunci == "naik" else "inverse")
+        st.caption("Dihitung dari harga dalam rentang tanggal yang dipilih. Hari dengan perubahan tepat 0% memutus rentetan.")
+
         # Titik per tahun
         per_tahun = titik.groupby(titik["tanggal"].dt.year).size()
         fig_thn = go.Figure(go.Bar(

@@ -480,3 +480,21 @@ def test_berlanjut_atau_berbalik_kosong_dan_hari_tidak_sah():
     assert deteksi.berlanjut_atau_berbalik(pd.DataFrame(columns=["tanggal", "return_pct"]), harga).empty
     with pytest.raises(ValueError):
         deteksi.berlanjut_atau_berbalik(pd.DataFrame(columns=["tanggal", "return_pct"]), harga, hari=0)
+
+
+def test_rekor_beruntun_naik_dan_turun():
+    # Return: +, +, +, -, -, 0, +
+    harga = buat_harga([100, 101, 102, 104, 100, 96, 96, 97])
+    rekor = deteksi.rekor_beruntun(harga)
+    assert rekor["naik"]["hari"] == 3
+    assert rekor["naik"]["mulai"] == pd.Timestamp("2024-01-02")
+    assert rekor["naik"]["total_pct"] == pytest.approx(4.0)
+    assert rekor["turun"]["hari"] == 2
+    assert rekor["turun"]["selesai"] == pd.Timestamp("2024-01-06")
+    assert rekor["turun"]["total_pct"] == pytest.approx(-7.6923, abs=1e-3)
+
+
+def test_rekor_beruntun_tanpa_hari_turun():
+    rekor = deteksi.rekor_beruntun(buat_harga([100, 110, 120]))
+    assert rekor["naik"]["hari"] == 2 and rekor["turun"] is None
+    assert deteksi.rekor_beruntun(buat_harga([100])) == {"naik": None, "turun": None}

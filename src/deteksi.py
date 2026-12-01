@@ -258,3 +258,35 @@ def berlanjut_atau_berbalik(titik: pd.DataFrame, harga: pd.DataFrame, hari: int 
     hasil["persen_berlanjut"] = (100 * hasil["berlanjut"] / hasil["total"]).round(1)
     hasil = hasil.astype({"berlanjut": int, "berbalik": int})
     return hasil.sort_values(["total", "kategori"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
+
+
+def rekor_beruntun(harga: pd.DataFrame) -> dict:
+    """Rekor hari naik beruntun dan turun beruntun terpanjang, beserta tanggal mulai/selesai dan total perubahannya.
+
+    Hari dengan return tepat 0 memutus rentetan. Hasil: {"naik": {...}, "turun": {...}}; tiap isi berisi
+    hari, mulai, selesai, total_pct; None bila tidak ada hari naik/turun sama sekali.
+    """
+    # Baris pertama (return kosong) tetap disimpan: close-nya dipakai sebagai titik awal rentetan pertama.
+    df = hitung_return(harga)
+    hasil: dict = {"naik": None, "turun": None}
+    if df["return_pct"].notna().sum() == 0:
+        return hasil
+    tanda = np.sign(df["return_pct"])
+    # Nomor kelompok berganti setiap kali tanda berubah: rentetan = baris berurutan dengan nomor sama.
+    kelompok = (tanda != tanda.shift()).cumsum()
+    for nama, nilai in (("naik", 1), ("turun", -1)):
+        bagian = df[tanda == nilai]
+        if bagian.empty:
+            continue
+        panjang = bagian.groupby(kelompok[tanda == nilai]).size()
+        # Rentetan sama panjang: ambil yang paling baru (nomor kelompok terbesar).
+        terpilih = panjang[panjang == panjang.max()].index.max()
+        baris = df[kelompok == terpilih]
+        awal = df.loc[baris.index[0] - 1, "close"] if baris.index[0] > 0 else np.nan
+        hasil[nama] = {
+            "hari": int(len(baris)),
+            "mulai": baris["tanggal"].iloc[0],
+            "selesai": baris["tanggal"].iloc[-1],
+            "total_pct": float((baris["close"].iloc[-1] / awal - 1) * 100) if pd.notna(awal) else float("nan"),
+        }
+    return hasil

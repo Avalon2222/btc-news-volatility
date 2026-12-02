@@ -64,3 +64,19 @@ def test_laporan_markdown_kosong():
     titik, harga = _titik()
     teks = laporan.laporan_markdown(titik.iloc[0:0], ("2024-01-01", "2024-02-01"))
     assert "Pergerakan signifikan: **0**" in teks and "Tidak ada titik" in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    titik, harga = _titik()
+    rentang = (harga["tanggal"].min(), harga["tanggal"].max())
+    teks = laporan.teks_bagikan(titik, rentang)
+    r = deteksi.ringkasan(titik)
+    assert f"{r['total']} hari pergerakan ekstrem ({r['naik']} naik, {r['turun']} turun)" in teks
+    assert "Terbesar" in teks and teks.endswith("#Bitcoin #data") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(titik, rentang, batas=50)
+    assert len(pendek) <= 50 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    titik, _ = _titik()
+    assert "tidak ada pergerakan ekstrem" in laporan.teks_bagikan(titik.iloc[0:0], ("2024-01-01", "2024-02-01"))

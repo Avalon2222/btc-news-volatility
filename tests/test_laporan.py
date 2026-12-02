@@ -47,3 +47,20 @@ def test_cek_kualitas_menangkap_masalah():
 def test_cek_kualitas_kosong():
     hasil = laporan.cek_kualitas(buat_harga([]), muat_berita().iloc[0:0])
     assert len(hasil) == 2 and (hasil["status"] == "perhatian").all()
+
+
+def test_laporan_markdown_lengkap():
+    titik, harga = _titik()
+    rentang = (harga["tanggal"].min(), harga["tanggal"].max())
+    teks = laporan.laporan_markdown(titik, rentang, lambda k: k.upper())
+    r = deteksi.ringkasan(titik)
+    assert teks.startswith("# Bitcoin vs Berita Dunia: ")
+    assert f"Pergerakan signifikan: **{r['total']}** (naik {r['naik']}, turun {r['turun']})" in teks
+    assert "## 5 pergerakan terbesar" in teks and "## Kategori penyebab" in teks
+    assert "| GEOPOLITIK |" in teks  # label dipakai untuk nama kategori
+
+
+def test_laporan_markdown_kosong():
+    titik, harga = _titik()
+    teks = laporan.laporan_markdown(titik.iloc[0:0], ("2024-01-01", "2024-02-01"))
+    assert "Pergerakan signifikan: **0**" in teks and "Tidak ada titik" in teks

@@ -72,3 +72,20 @@ def laporan_markdown(titik: pd.DataFrame, rentang: tuple, label=str, n_teratas: 
     baris += [f"| {label(k)} | {v} |" for k, v in kategori.items()]
     baris += ["", "_Sumber: harga Yahoo Finance, berita dikurasi manual; diolah di Bitcoin vs Berita Dunia._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(titik: pd.DataFrame, rentang: tuple, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum rentang saat ini, siap ditempel ke media sosial."""
+    awal, akhir = pd.Timestamp(rentang[0]), pd.Timestamp(rentang[1])
+    r = deteksi.ringkasan(titik)
+    if r["total"] == 0:
+        return f"Bitcoin vs Berita Dunia {awal:%b %Y}–{akhir:%b %Y}: tidak ada pergerakan ekstrem di rentang ini."
+    terbesar = titik.loc[titik["return_pct"].abs().idxmax()]
+    teks = (
+        f"Bitcoin vs Berita Dunia {awal:%b %Y}–{akhir:%b %Y}: {r['total']} hari pergerakan ekstrem ({r['naik']} naik, {r['turun']} turun), "
+        f"{r['persen_terjelaskan']:.0f}% punya berita penyebab. Terbesar {terbesar['return_pct']:+.1f}% pada "
+        f"{pd.Timestamp(terbesar['tanggal']):%d %b %Y}. #Bitcoin #data"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

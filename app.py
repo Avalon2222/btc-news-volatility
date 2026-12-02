@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import deteksi
+from src import deteksi, laporan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -340,6 +340,10 @@ with tab_daftar:
         )
         st.download_button("⬇️ Download tabel ini (CSV)", tampil.to_csv(index=False).encode(),
                            "titik_signifikan.csv", "text/csv")
+        with st.expander("🩺 Cek kualitas data (harga dan berita)"):
+            st.caption("Pemeriksaan otomatis: tanggal ganda, harga kosong, celah di deret harga, berita tanpa tanggal/URL/kategori. "
+                       "Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+            st.dataframe(laporan.cek_kualitas(harga_semua, berita_semua), width="stretch", hide_index=True)
 
         st.markdown("#### Baca detail satu titik")
         opsi = {f"{r.tanggal:%d %b %Y}  ·  {r.return_pct:+.1f}%  ·  {r.judul}": i

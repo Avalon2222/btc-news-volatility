@@ -340,6 +340,9 @@ with tab_daftar:
         )
         st.download_button("⬇️ Download tabel ini (CSV)", tampil.to_csv(index=False).encode(),
                            "titik_signifikan.csv", "text/csv")
+        st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(titik, rentang, label_kategori).encode("utf-8"),
+                           "laporan_bitcoin_berita.md", "text/markdown",
+                           help="Angka utama, pergerakan terbesar, dan kategori penyebab di rentang ini dalam format Markdown.")
         with st.expander("🩺 Cek kualitas data (harga dan berita)"):
             st.caption("Pemeriksaan otomatis: tanggal ganda, harga kosong, celah di deret harga, berita tanpa tanggal/URL/kategori. "
                        "Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

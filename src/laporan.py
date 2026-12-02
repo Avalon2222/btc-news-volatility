@@ -46,3 +46,29 @@ def cek_kualitas(harga: pd.DataFrame, berita: pd.DataFrame) -> pd.DataFrame:
         catat("Berita tanpa kategori", kategori_kosong, kategori_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(titik: pd.DataFrame, rentang: tuple, label=str, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, pergerakan terbesar, dan sebaran kategori penyebab."""
+    awal, akhir = pd.Timestamp(rentang[0]), pd.Timestamp(rentang[1])
+    baris = [f"# Bitcoin vs Berita Dunia: {awal:%d %b %Y} – {akhir:%d %b %Y}", ""]
+    r = deteksi.ringkasan(titik)
+    baris += [
+        f"- Pergerakan signifikan: **{r['total']}** (naik {r['naik']}, turun {r['turun']})",
+        f"- Terjelaskan oleh berita tercatat: **{r['terjelaskan']}** ({r['persen_terjelaskan']:.0f}%)",
+    ]
+    if titik.empty:
+        baris += ["", "_Tidak ada titik di rentang ini._"]
+        return "\n".join(baris)
+    for kalimat in deteksi.temuan_cepat(titik, label):
+        baris.append(f"- {kalimat}")
+    besar = titik.assign(_abs=titik["return_pct"].abs()).sort_values(["_abs", "tanggal"], ascending=[False, True], kind="mergesort").head(n_teratas)
+    baris += ["", f"## {len(besar)} pergerakan terbesar", "", "| Tanggal | Return | Z-score | Penyebab |", "|---|---|---|---|"]
+    for t in besar.itertuples():
+        judul = t.judul if isinstance(t.judul, str) and t.judul.strip() else "belum tercatat"
+        baris.append(f"| {pd.Timestamp(t.tanggal):%d %b %Y} | {t.return_pct:+.1f}% | {t.z_score:+.1f} | {judul} |")
+    kategori = titik["kategori"].fillna("belum tercatat").value_counts()
+    baris += ["", "## Kategori penyebab", "", "| Kategori | Titik |", "|---|---|"]
+    baris += [f"| {label(k)} | {v} |" for k, v in kategori.items()]
+    baris += ["", "_Sumber: harga Yahoo Finance, berita dikurasi manual; diolah di Bitcoin vs Berita Dunia._"]
+    return "\n".join(baris)

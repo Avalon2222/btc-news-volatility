@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import deteksi, glosarium, laporan
+from src import deteksi, glosarium, laporan, tautan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -82,6 +82,12 @@ harga_semua, berita_semua = _muat_semua()
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.header("⚙️ Pengaturan")
 
     tgl_min, tgl_maks = harga_semua["tanggal"].min().date(), harga_semua["tanggal"].max().date()
@@ -95,16 +101,17 @@ with st.sidebar:
 
     st.subheader("Detection")
     ambang_z = st.slider(
-        "Ambang z-score |z| ≥", 1.5, 4.0, deteksi.AMBANG_Z_DEFAULT, 0.1,
+        "Ambang z-score |z| ≥", 1.5, 4.0, tautan.baca_angka(params_url, "z", 1.5, 4.0, deteksi.AMBANG_Z_DEFAULT), 0.1,
         help="Berapa kali lipat dari gejolak normal supaya sebuah hari dianggap signifikan. "
              "Makin kecil, makin banyak titik.",
     )
     jendela = st.slider(
-        "Jendela volatilitas (hari)", 10, 90, deteksi.JENDELA_DEFAULT, 5,
+        "Jendela volatilitas (hari)", 10, 90, tautan.baca_angka(params_url, "jendela", 10, 90, deteksi.JENDELA_DEFAULT), 5,
         help="Berapa hari ke belakang untuk mengukur 'gejolak normal'.",
     )
     toleransi = st.slider(
-        "Toleransi tanggal berita (± hari)", 0, 3, deteksi.TOLERANSI_HARI_DEFAULT,
+        "Toleransi tanggal berita (± hari)", 0, 3,
+        tautan.baca_angka(params_url, "toleransi", 0, 3, deteksi.TOLERANSI_HARI_DEFAULT),
         help="Berita boleh selisih berapa hari dari tanggal pergerakan. Pasar kripto 24 jam, "
              "berita malam di AS sering baru terlihat di candle esok hari (UTC).",
     )
@@ -113,10 +120,10 @@ with st.sidebar:
     kategori_pilih = st.multiselect(
         "Kategori penyebab",
         options=list(KATEGORI.keys()),
-        default=list(KATEGORI.keys()),
+        default=tautan.baca_daftar(params_url, "kategori", list(KATEGORI.keys()), list(KATEGORI.keys())),
         format_func=label_kategori,
     )
-    skala_log = st.toggle("Log scale", value=False,
+    skala_log = st.toggle("Log scale", value=tautan.baca_saklar(params_url, "log", False),
                           help="Berguna kalau rentang panjang: kenaikan 7k→70k kelihatan proporsional.")
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Tampilkan penjelasan rumus + kode di bawah tiap grafik.")

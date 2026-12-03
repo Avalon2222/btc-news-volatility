@@ -125,6 +125,14 @@ with st.sidebar:
     )
     skala_log = st.toggle("Log scale", value=tautan.baca_saklar(params_url, "log", False),
                           help="Berguna kalau rentang panjang: kenaikan 7k→70k kelihatan proporsional.")
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"z": ambang_z, "jendela": jendela, "toleransi": toleransi, "kategori": kategori_pilih, "log": skala_log}
+    bawaan_url = {"z": deteksi.AMBANG_Z_DEFAULT, "jendela": deteksi.JENDELA_DEFAULT, "toleransi": deteksi.TOLERANSI_HARI_DEFAULT,
+                  "kategori": list(KATEGORI.keys()), "log": False}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Tampilkan penjelasan rumus + kode di bawah tiap grafik.")
 

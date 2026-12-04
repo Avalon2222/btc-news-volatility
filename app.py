@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import deteksi, glosarium, laporan, tautan
+from src import aksesibel, deteksi, glosarium, laporan, tautan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -270,7 +270,7 @@ with tab_chart:
     fig.update_xaxes(showspikes=True, spikemode="across", spikethickness=1, spikecolor="#c3c2b7",
                      spikedash="solid", spikesnap="data")
 
-    st.plotly_chart(fig, width="stretch", on_select="rerun",
+    aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch", on_select="rerun",
                     selection_mode="points", key="chart_utama")
 
     # ---- Grafik kedua: volatilitas (BUKAN sumbu ganda, sengaja dipisah) ----
@@ -286,7 +286,7 @@ with tab_chart:
     rapikan(fig_vol, tinggi=260)
     fig_vol.update_layout(title=f"Volatilitas bergulir {jendela} hari: 'ukuran normal' yang jadi pembagi z-score",
                           showlegend=False)
-    st.plotly_chart(fig_vol, width="stretch")
+    aksesibel.tampilkan_grafik(st, "g2", fig_vol, width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Learning mode: bagaimana titik-titik ini ditemukan?", expanded=True):
@@ -402,7 +402,7 @@ with tab_stat:
         fig_kat.update_xaxes(range=[0, hitung.max() * 1.25], title="Jumlah titik signifikan")
         rapikan(fig_kat, 360)
         fig_kat.update_layout(title="Penyebab apa yang paling sering membuat BTC bergejolak?", showlegend=False)
-        kol1.plotly_chart(fig_kat, width="stretch")
+        aksesibel.tampilkan_grafik(kol1, "g3", fig_kat, width="stretch")
 
         # Rata-rata besar gerakan per kategori (nilai mutlak)
         rata = titik.groupby("kategori")["return_pct"].agg(lambda s: s.abs().mean()).reindex(hitung.index)
@@ -416,7 +416,7 @@ with tab_stat:
         fig_rata.update_xaxes(range=[0, rata.max() * 1.25], title="Rata-rata |return| harian (%)")
         rapikan(fig_rata, 360)
         fig_rata.update_layout(title="Kategori mana yang gerakannya paling besar?", showlegend=False)
-        kol2.plotly_chart(fig_rata, width="stretch")
+        aksesibel.tampilkan_grafik(kol2, "g4", fig_rata, width="stretch")
 
         # 15 berita dengan reaksi harga terbesar (naik = hijau, turun = merah)
         top = titik.reindex(titik["return_pct"].abs().sort_values(ascending=False).index).head(15)
@@ -436,7 +436,7 @@ with tab_stat:
         rapikan(fig_top, 520)
         fig_top.update_layout(title="Berita mana yang reaksinya paling besar? (hijau naik, merah turun)",
                               showlegend=False, margin=dict(l=10, r=20, t=70, b=10))
-        st.plotly_chart(fig_top, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", fig_top, width="stretch")
 
         # Setelah hari ekstrem, harga berlanjut atau berbalik dalam 7 hari?
         bb = deteksi.berlanjut_atau_berbalik(titik, harga_lengkap, 7)
@@ -479,7 +479,7 @@ with tab_stat:
         rapikan(fig_thn, 300)
         fig_thn.update_layout(title="Berapa hari ekstrem per tahun? (ambang z-score menyesuaikan gejolak, "
                                     "jadi angkanya bisa dibandingkan antar tahun)", showlegend=False)
-        st.plotly_chart(fig_thn, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", fig_thn, width="stretch")
 
         # Hari apa paling sering ekstrem? BTC buka 7 hari, jadi akhir pekan ikut dihitung.
         per_hari = deteksi.per_hari_dalam_minggu(titik)
@@ -492,7 +492,7 @@ with tab_stat:
         fig_hari.update_layout(barmode="stack", title="Hari apa BTC paling sering bergerak ekstrem?")
         fig_hari.update_yaxes(title="Jumlah titik")
         rapikan(fig_hari, 300)
-        st.plotly_chart(fig_hari, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g7", fig_hari, width="stretch")
 
         if mode_belajar:
             with st.expander("🎓 Learning mode: groupby dalam satu baris", expanded=True):

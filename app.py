@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, deteksi, glosarium, laporan, tautan
+from src import aksesibel, deteksi, glosarium, kesegaran, laporan, tautan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -190,6 +190,15 @@ if not titik.empty:
               f"{ekstrem['tanggal'].date()} · {ekstrem['judul'][:40]}", delta_color="off")
 else:
     k4.metric("Gerakan terbesar", "—")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Harga BTC harian", harga_semua["tanggal"], "mingguan"),
+    kesegaran.ringkas_dataset("Peristiwa besar (kurasi)", berita_semua["tanggal"], "bulanan"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_chart, tab_daftar, tab_stat, tab_berita, tab_cara = st.tabs(
     ["📈 Chart", "📋 Flagged days", "📊 Stats", "📰 All news", "🧭 How it works"]
@@ -535,6 +544,12 @@ with tab_berita:
 # 5E. TAB CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: z-score", key="cari_istilah")

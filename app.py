@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, deteksi, glosarium, kesegaran, laporan, tautan
+from src import aksesibel, deteksi, glosarium, kesegaran, laporan, panduan, tautan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -199,15 +199,25 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Peristiwa besar (kurasi)", berita_semua["tanggal"], "bulanan"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_chart, tab_daftar, tab_stat, tab_berita, tab_cara = st.tabs(
-    ["📈 Chart", "📋 Flagged days", "📊 Stats", "📰 All news", "🧭 How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["📈 Chart", "📋 Flagged days", "📊 Stats", "📰 All news", "🧭 How it works"]
+tab_chart, tab_daftar, tab_stat, tab_berita, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # 5A. TAB CHART: garis harga + titik berwarna per kategori
 # ----------------------------------------------------------------------------
 with tab_chart:
+    tampilkan_tip(LABEL_TAB[0])
     # ---- Kartu detail titik yang diklik (dibaca dari state widget chart di bawah) ----
     # Streamlit menyimpan hasil klik di st.session_state["chart_utama"], jadi kita bisa
     # menampilkan kartunya DI ATAS chart supaya langsung terlihat tanpa scroll.
@@ -336,6 +346,7 @@ Kalau tidak ada → ditandai abu-abu "belum tercatat". **Kita tidak mengarang pe
 # 5B. TAB DAFTAR TITIK
 # ----------------------------------------------------------------------------
 with tab_daftar:
+    tampilkan_tip(LABEL_TAB[1])
     st.markdown(f"**{len(titik)} pergerakan signifikan** di rentang {rentang[0]} – {rentang[1]}. "
                 "Urutkan dengan klik judul kolom.")
     if titik.empty:
@@ -391,6 +402,7 @@ with tab_daftar:
 # 5C. TAB STATISTIK
 # ----------------------------------------------------------------------------
 with tab_stat:
+    tampilkan_tip(LABEL_TAB[2])
     if titik.empty:
         st.warning("Tidak ada titik untuk dihitung.")
     else:
@@ -519,6 +531,7 @@ with tab_stat:
 # 5D. TAB SEMUA BERITA
 # ----------------------------------------------------------------------------
 with tab_berita:
+    tampilkan_tip(LABEL_TAB[3])
     st.markdown(f"**{len(berita)} peristiwa** di rentang ini, dari total {len(berita_semua)} di "
                 "`data/berita_besar.csv`. Kolom *reaksi* = return BTC di hari itu (apa pun besarnya).")
     reaksi = harga_lengkap.set_index("tanggal")["return_pct"]
@@ -544,6 +557,7 @@ with tab_berita:
 # 5E. TAB CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[4])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "

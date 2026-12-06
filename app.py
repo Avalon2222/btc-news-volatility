@@ -20,7 +20,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, deteksi, glosarium, kesegaran, laporan, panduan, tautan
+from src import aksesibel, deteksi, glosarium, kesegaran, laporan, mulai_cepat, panduan, tautan
 from src.ambil_harga import perbarui_csv
 from src.muat_data import muat_berita, muat_harga
 
@@ -211,6 +211,10 @@ def tampilkan_tip(label: str) -> None:
 
 
 LABEL_TAB = ["📈 Chart", "📋 Flagged days", "📊 Stats", "📰 All news", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_chart, tab_daftar, tab_stat, tab_berita, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------

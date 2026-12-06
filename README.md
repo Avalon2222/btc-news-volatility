@@ -39,6 +39,16 @@ secara sistematis:
 
 Hasilnya bukan ramalan harga, tapi alat untuk membaca hubungan antara berita dan pasar dengan lebih jujur.
 
+## 🚀 Mulai dari sini
+
+**Berita apa yang ada di balik hari-hari paling liar harga Bitcoin?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **📈 Chart**: Klik titik berwarna di grafik untuk membaca berita di balik pergerakan harga hari itu.
+2. **📋 Flagged days**: Telusuri daftar hari ekstrem, lalu pilih satu tanggal untuk melihat detailnya.
+3. **📊 Stats**: Cek apakah gerakan harga besar biasanya berlanjut atau berbalik seminggu kemudian.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |

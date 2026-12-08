@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Bitcoin vs Berita Dunia"
+abstract: "Every Bitcoin crash has a suspect. Hari-hari terliar Bitcoin ditandai otomatis dan disandingkan dengan berita dunia. Hover untuk motif, klik untuk bukti."
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/btc-news-volatility"
+url: "https://btc-news-volatility.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "bitcoin"
+  - "cryptocurrency"
+  - "data-visualization"
+  - "event-study"
+  - "finance"
+  - "news-analysis"
+  - "pandas"
+  - "plotly"
+references:
+  - type: data
+    title: "Yahoo Finance: harga harian BTC-USD"
+    authors:
+      - name: "Yahoo Finance"
+    url: "https://finance.yahoo.com/quote/BTC-USD/"
+  - type: data
+    title: "Peristiwa besar dunia yang menyertai pergerakan Bitcoin"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/btc-news-volatility/blob/main/data/SUMBER_DATA.md"
+    year: 2026

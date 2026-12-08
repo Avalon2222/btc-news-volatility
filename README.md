@@ -147,6 +147,19 @@ btc-news-volatility/
 - Harga harian menyembunyikan flash crash yang pulih di hari yang sama.
 - Bukan saran investasi.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Bitcoin vs Berita Dunia [Perangkat lunak]. GitHub. https://github.com/Avalon2222/btc-news-volatility. Aplikasi web: https://btc-news-volatility.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Yahoo Finance: harga harian BTC-USD](https://finance.yahoo.com/quote/BTC-USD/), Yahoo Finance
+- [Peristiwa besar dunia yang menyertai pergerakan Bitcoin](https://github.com/Avalon2222/btc-news-volatility/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
+
 ## Lisensi
 
 MIT. Data harga milik Yahoo Finance; dataset berita boleh dipakai ulang dengan menyebut repo ini.

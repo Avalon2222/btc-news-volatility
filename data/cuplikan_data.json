@@ -1,0 +1,32 @@
+{
+  "dibuat": "2026-12-09T13:18:39+07:00",
+  "berkas": {
+    "berita_besar.csv": {
+      "nama": "berita_besar.csv",
+      "ukuran": 30881,
+      "baris": 102,
+      "kolom": [
+        "tanggal",
+        "judul",
+        "kategori",
+        "penjelasan",
+        "sumber_url"
+      ],
+      "sidik": "35a7a74306a8"
+    },
+    "btc_harga_harian.csv": {
+      "nama": "btc_harga_harian.csv",
+      "ukuran": 148393,
+      "baris": 2532,
+      "kolom": [
+        "tanggal",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "sidik": "8876482f2002"
+    }
+  }
+}

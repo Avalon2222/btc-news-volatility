@@ -245,6 +245,26 @@ Yang paling penting tetap sumber aslinya. Sebutkan juga:
 - [Yahoo Finance: harga harian BTC-USD](https://finance.yahoo.com/quote/BTC-USD/), Yahoo Finance
 - [Peristiwa besar dunia yang menyertai pergerakan Bitcoin](https://github.com/Avalon2222/btc-news-volatility/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
 
+## 🔢 Format angka ringkas
+
+Angka besar lebih enak dibaca dalam bentuk ringkas. Modul `src/angka_singkat.py` menyediakan helper kecil
+yang bisa dipakai di mana saja:
+
+| Fungsi | Contoh | Hasil |
+|---|---|---|
+| `singkat(nilai)` | `singkat(2_500_000)` | `2,5 jt` |
+| `ribuan(nilai, desimal)` | `ribuan(1234.5, 2)` | `1.234,50` |
+| `persen_dari(bagian, total)` | `persen_dari(25, 200)` | `12,5%` |
+| `format_tabel(df)` | semua kolom angka | teks siap tampil |
+
+Satuan yang dipakai: `rb` (ribu), `jt` (juta), `M` (miliar), `T` (triliun). Nilai kosong ditampilkan sebagai `–`.
+Coba langsung dari terminal:
+
+```bash
+python -m src.angka_singkat 1234567
+# 1,2 jt	1.234.567
+```
+
 ## Lisensi
 
 MIT. Data harga milik Yahoo Finance; dataset berita boleh dipakai ulang dengan menyebut repo ini.

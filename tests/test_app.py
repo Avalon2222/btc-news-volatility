@@ -344,3 +344,22 @@ def test_tren_per_periode_bawaan_lalu_ganti_jendela(app):
     assert not app.exception
     blok = next(e for e in app.expander if e.label == tren_periode.JUDUL)
     assert not [k for k in blok.dataframe[0].value.columns if k.startswith("Rata-rata 1 ")]
+
+
+def test_halaman_cetak_bawaan_lalu_tanpa_kolom(app):
+    from src import ekspor_excel, halaman_cetak
+    blok = next(e for e in app.expander if e.label == halaman_cetak.JUDUL)
+    tabel = ekspor_excel.muat_tabel_semua()
+    assert blok.caption[0].value == halaman_cetak.PENGANTAR
+    assert app.selectbox(key="cetak_berkas").options == list(tabel)
+    df = tabel[app.selectbox(key="cetak_berkas").value]
+    kolom = halaman_cetak.kolom_bawaan(df)
+    assert app.multiselect(key="cetak_kolom").value == kolom
+    cetak = halaman_cetak.siapkan(df, kolom)
+    assert blok.caption[1].value == halaman_cetak.teks_ringkasan(df, cetak)
+    assert [b.label for b in blok.download_button] == ["⬇️ Unduh halaman cetak (.html)"]
+    app.multiselect(key="cetak_kolom").set_value([]).run()
+    assert not app.exception
+    blok = next(e for e in app.expander if e.label == halaman_cetak.JUDUL)
+    assert not blok.download_button and "minimal satu kolom" in blok.info[0].value
+    app.multiselect(key="cetak_kolom").set_value(kolom).run()
